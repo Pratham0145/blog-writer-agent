@@ -3,3 +3,5 @@ python-dotenv
 ddgs
 langgraph
 requests
+matplotlib
+pillow
