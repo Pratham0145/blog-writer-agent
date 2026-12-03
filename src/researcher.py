@@ -1,5 +1,7 @@
+import os
 import time
 
+import requests
 from ddgs import DDGS
 
 from src.llm import ask_llm
@@ -7,9 +9,33 @@ from src.llm import ask_llm
 BACKENDS = ["duckduckgo", "brave", "bing", "auto"]
 
 
+def search_tavily(query: str, max_results: int) -> list[dict]:
+    key = os.getenv("TAVILY_API_KEY", "").strip()
+    if not key:
+        return []
+    try:
+        r = requests.post(
+            "https://api.tavily.com/search",
+            headers={"Authorization": f"Bearer {key}"},
+            json={"query": query, "max_results": max_results, "search_depth": "basic"},
+            timeout=30,
+        )
+        r.raise_for_status()
+        return [
+            {"title": x.get("title"), "body": x.get("content"), "href": x.get("url")}
+            for x in r.json().get("results", [])
+        ]
+    except Exception as e:
+        print(f"[research] Tavily failed: {type(e).__name__}")
+        return []
+
+
 def search_web(topic: str, max_results: int = 5) -> list[dict]:
-    """Try several search backends, with retries, before giving up."""
+    """Try Tavily first, then several free search backends, before giving up."""
     query = " ".join(topic.split()[:12])  # keep the query short
+    results = search_tavily(query, max_results)
+    if results:
+        return results
     for backend in BACKENDS:
         for attempt in range(2):
             try:
