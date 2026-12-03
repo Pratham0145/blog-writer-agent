@@ -18,5 +18,9 @@
   {
     "topic": "How RAG works",
     "date": "2026-12-03"
+  },
+  {
+    "topic": "Squashfs: Fix a lot of AI issues and AI style issues",
+    "date": "2026-12-03"
   }
 ]
