@@ -1,0 +1,64 @@
+name: Publish Post
+
+on:
+  push:
+    branches: [main]
+    paths: ["posts/*.md"]
+  workflow_dispatch:
+    inputs:
+      file:
+        description: "Post to publish, e.g. posts/2026-12-05-some-topic.md"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install requests
+
+      - name: Find posts to publish
+        id: files
+        env:
+          INPUT_FILE: ${{ github.event.inputs.file }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ -n "$INPUT_FILE" ]; then
+            list="$INPUT_FILE"
+          else
+            list=$(git diff --name-only --diff-filter=A "$BEFORE" "$GITHUB_SHA" -- 'posts/*.md' | tr '\n' ' ')
+          fi
+          echo "list=$list" >> "$GITHUB_OUTPUT"
+          echo "Posts to publish: $list"
+
+      - name: Publish
+        if: steps.files.outputs.list != ''
+        env:
+          FILES: ${{ steps.files.outputs.list }}
+          MEDIUM_TOKEN: ${{ secrets.MEDIUM_TOKEN }}
+          DEVTO_API_KEY: ${{ secrets.DEVTO_API_KEY }}
+          PUBLISH_STATUS: ${{ vars.PUBLISH_STATUS }}
+        run: python -m src.publisher $FILES
+
+      - name: Save publish record
+        if: always() && steps.files.outputs.list != ''
+        run: |
+          git config user.name "blog-bot"
+          git config user.email "blog-bot@users.noreply.github.com"
+          git add data/published.json
+          git diff --cached --quiet || (git commit -m "Update publish record" && git push)
