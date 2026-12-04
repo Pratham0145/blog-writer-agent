@@ -42,6 +42,15 @@ def absolutize_images(text: str) -> str:
     return re.sub(r"\]\((images/[^)\s]+)\)", lambda m: f"]({raw_base()}{m.group(1)})", text)
 
 
+def with_disclosure(body: str) -> str:
+    """Put the AI disclosure at the top (after the cover image)."""
+    lines = body.lstrip("\n").split("\n")
+    if lines and lines[0].startswith("!["):
+        return "\n".join([lines[0], "", DISCLOSURE, ""] + lines[1:])
+    return DISCLOSURE + "\n\n" + body
+
+
+
 def parse_post(path: str) -> dict:
     text = Path(path).read_text(encoding="utf-8")
     meta: dict[str, str] = {}
@@ -66,8 +75,8 @@ def parse_post(path: str) -> dict:
         "description": meta.get("meta_description", ""),
         "tags": tags,
         "cover": absolutize_images(f"]({cover})")[2:-1] if cover else "",
-        "body": absolutize_images(body) + f"\n\n---\n\n{DISCLOSURE}\n",
-        "body_no_h1": absolutize_images(body_no_h1) + f"\n\n---\n\n{DISCLOSURE}\n",
+        "body": with_disclosure(absolutize_images(body)),
+        "body_no_h1": with_disclosure(absolutize_images(body_no_h1)),
     }
 
 
