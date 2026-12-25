@@ -30,5 +30,9 @@
   {
     "topic": "How we moved 80% of our AI workload to a 4B model",
     "date": "2026-12-21"
+  },
+  {
+    "topic": "Firecracker vs. GVisor for AI Agent Sandboxes",
+    "date": "2026-12-25"
   }
 ]
