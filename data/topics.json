@@ -30,5 +30,9 @@
   {
     "topic": "How we moved 80% of our AI workload to a 4B model",
     "date": "2026-12-21"
+  },
+  {
+    "topic": "Does software architecture still matter when AI writes all the code?",
+    "date": "2026-12-23"
   }
 ]
