@@ -34,5 +34,9 @@
   {
     "topic": "Firecracker vs. GVisor for AI Agent Sandboxes",
     "date": "2026-12-25"
+  },
+  {
+    "topic": "Building a Private AI Homelab",
+    "date": "2026-12-27"
   }
 ]
