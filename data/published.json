@@ -34,5 +34,8 @@
   },
   "posts/2026-12-25-firecracker-vs-gvisor-for-ai-agent-sandboxes.md": {
     "devto": "https://dev.to/prathamesh_patil_15905940/firecracker-vs-gvisor-best-sandbox-for-ai-agents-3npj-temp-slug-7386164"
+  },
+  "posts/2026-12-27-building-a-private-ai-homelab.md": {
+    "devto": "https://dev.to/prathamesh_patil_15905940/build-a-private-ai-homelab-with-a-32-gb-gpu-for-2590-38ki-temp-slug-5377982"
   }
 }
